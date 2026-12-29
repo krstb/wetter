@@ -896,11 +896,12 @@
                     const response = await fetch(url);
                     if (!response.ok) throw new Error(`Fehler beim Laden der Wetterdaten: ${response.statusText}`);
                     const data = await response.json();
-                    lastApiUpdateTime = new Date();
                     
                     if (!data.hourly || !data.daily) {
                         throw new Error('Ungültige oder unvollständige Daten von der API erhalten.');
                     }
+
+                    lastApiUpdateTime = new Date();
                     
                     dailyForecasts = groupForecastByDay(data.hourly.time, data.hourly.temperature_2m, data.hourly.weathercode, data.hourly.pressure_msl, data.hourly.windspeed_10m, data.hourly.precipitation, data.hourly.windgusts_10m);
                     dailyDataGlobal = data.daily;
@@ -1070,7 +1071,7 @@
                 if (lastApiUpdateTime) {
                     const apiDateStr = lastApiUpdateTime.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
                     const apiTimeStr = lastApiUpdateTime.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-                    lastUpdatedEl.textContent = `Stand: ${apiDateStr}, ${apiTimeStr} Uhr`;
+                    lastUpdatedEl.textContent = `Aktualisiert: ${apiDateStr}, ${apiTimeStr} Uhr`;
                 } else {
                     lastUpdatedEl.textContent = '';
                 }
