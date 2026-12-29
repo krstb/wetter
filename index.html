@@ -226,12 +226,7 @@
                             <span id="currentDateLabel">Heute</span>
                             <span id="currentDateArrow" class="text-xs opacity-75 hidden">⇄</span>
                         </span>
-                        <div class="flex items-center justify-center gap-1.5 mt-1">
-                            <span id="lastUpdated" class="text-xs text-gray-500"></span>
-                            <button id="refreshBtn" type="button" title="Wetterdaten aktualisieren" aria-label="Wetterdaten aktualisieren" class="text-xs text-gray-500 hover:text-blue-600 px-1.5 py-0.5 rounded hover:bg-gray-100 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-                                ↻
-                            </button>
-                        </div>
+                        <span id="lastUpdated" class="text-xs text-gray-500 mt-1"></span>
                         <span id="dataValidFrom" class="text-xs text-gray-500 mt-1"></span>
                     </div>
 
@@ -725,7 +720,6 @@
             const currentDateArrowEl = document.getElementById('currentDateArrow');
             const weatherDisplayEl = document.getElementById('weatherDisplay');
             const lastUpdatedEl = document.getElementById('lastUpdated');
-            const refreshBtnEl = document.getElementById('refreshBtn');
             // Basis des Rechenmodells Element
             const dataValidFromEl = document.getElementById('dataValidFrom'); 
             
@@ -748,7 +742,6 @@
             let dailyDataGlobal = {};
             let currentDayIndex = 0;
             let lastLocationData = null;
-            let lastApiUpdateTime = null;
             const STADTBERGEN_NAME = 'Stadtbergen';
             const AUGSBURG_NAME = 'Augsburg';
 			const HAMBURG_NAME = 'Hamburg';
@@ -883,7 +876,6 @@
                 weatherErrorEl.classList.add('hidden');
                 prevDayBtn.disabled = true;
                 nextDayBtn.disabled = true;
-                if (refreshBtnEl) refreshBtnEl.disabled = true;
                 
                 let locationText = cityName;
                 weatherLocationEl.textContent = locationText;
@@ -900,8 +892,6 @@
                     if (!data.hourly || !data.daily) {
                         throw new Error('Ungültige oder unvollständige Daten von der API erhalten.');
                     }
-
-                    lastApiUpdateTime = new Date();
                     
                     dailyForecasts = groupForecastByDay(data.hourly.time, data.hourly.temperature_2m, data.hourly.weathercode, data.hourly.pressure_msl, data.hourly.windspeed_10m, data.hourly.precipitation, data.hourly.windgusts_10m);
                     dailyDataGlobal = data.daily;
@@ -919,8 +909,6 @@
                     weatherErrorEl.textContent = "Wetterdaten konnten nicht geladen werden. Bitte versuchen Sie es später erneut.";
                     weatherErrorEl.classList.remove('hidden');
                     summaryStatusEl.classList.add('hidden'); 
-                } finally {
-                    if (refreshBtnEl) refreshBtnEl.disabled = false;
                 }
             }
 
@@ -1059,6 +1047,8 @@
 
             function updateWeatherDisplay() {
                 const now = new Date();
+                const dateStr = now.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+                const timeStr = now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 
                 if (!dailyForecasts || dailyForecasts.length === 0 || !dailyDataGlobal || !dailyDataGlobal.time || currentDayIndex < 0 || currentDayIndex >= dailyForecasts.length) {
                     summaryStatusEl.textContent = 'Keine Wetterdaten verfügbar.';
@@ -1068,13 +1058,6 @@
                     return;
                 }
                 
-                if (lastApiUpdateTime) {
-                    const apiDateStr = lastApiUpdateTime.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
-                    const apiTimeStr = lastApiUpdateTime.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-                    lastUpdatedEl.textContent = `Aktualisiert: ${apiDateStr}, ${apiTimeStr} Uhr`;
-                } else {
-                    lastUpdatedEl.textContent = '';
-                }
                 summaryStatusEl.classList.add('hidden');
                 hourlyForecastContainerEl.classList.remove('opacity-0');
                 weatherErrorEl.classList.add('hidden');
@@ -1360,12 +1343,6 @@
                 if (todayIndex !== -1) {
                     currentDayIndex = todayIndex;
                     updateWeatherDisplay();
-                }
-            });
-
-            refreshBtnEl?.addEventListener('click', () => {
-                if (lastLocationData) {
-                    fetchAndProcessWeather(lastLocationData);
                 }
             });
 
